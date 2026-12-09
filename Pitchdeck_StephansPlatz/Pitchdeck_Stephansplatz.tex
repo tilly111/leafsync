@@ -218,18 +218,19 @@ Der PhytoNode greift diese Signale ab, KI übersetzt sie in verständliche Infor
   arr/.style={-{Stealth[length=2.2mm]},lsgreen,line width=1.4pt},
   leg/.style={right,font=\tiny,text=lsgrey},
   bolt/.pic={\fill[lsstrom] (0.06,0.17)--(-0.07,-0.01)--(0.0,-0.01)--(-0.06,-0.17)--(0.08,0.03)--(0.01,0.03)--cycle;}]
-  \foreach \x/\n in {0/a,1.5/b,3.0/c} {
-    \node[inner sep=0pt] (t\n) at (\x,0) {\includegraphics[width=16mm]{figures/baum.png}};
-    \node[inner sep=0pt] (p\n) at (\x+0.02,-0.4) {\includegraphics[width=5.5mm]{figures/phytonode_device.png}};
+  % Bäume im Dreieck: einer hinten in der Mitte, zwei vorne
+  \foreach \x/\y/\n in {1.45/0.55/b,0.2/-0.25/a,2.7/-0.25/c} {
+    \node[inner sep=0pt] (t\n) at (\x,\y) {\includegraphics[width=16mm]{figures/baum.png}};
+    \node[inner sep=0pt] (p\n) at (\x+0.02,\y-0.4) {\includegraphics[width=5.5mm]{figures/phytonode_device.png}};
   }
-  \node[font=\scriptsize,text=lsgrey] at (1.5,0.78) {Bäume mit PhytoNode};
+  \node[font=\scriptsize,text=lsgrey] at (1.45,1.2) {Bäume mit PhytoNode};
   \node[box,text width=20mm] (bs) at (5.3,0) {Empfangsstation};
   \pic at (5.3,1.0) {bolt};
   \node[font=\scriptsize\bfseries,text=lsdark,anchor=west] at (5.42,1.0) {Strom};
   \draw[power] (5.3,0.79) -- (bs.north);
-  \draw[radio] (pa.south) to[out=-50,in=212,looseness=1.0] ([yshift=-3.5mm]bs.west);
-  \draw[radio] (pb.south) to[out=-50,in=205,looseness=1.05] ([yshift=-1.5mm]bs.west);
-  \draw[cable] (pc.east) to[out=0,in=170] ([yshift=1.5mm]bs.west);
+  \draw[radio] (pa.south) to[out=-50,in=212,looseness=0.9] ([yshift=-3.5mm]bs.west);
+  \draw[radio] (pb.east) to[out=0,in=170,looseness=0.9] ([yshift=1.5mm]bs.west);
+  \draw[cable] (pc.east) to[out=0,in=190] ([yshift=-1mm]bs.west);
   \node[cloud,cloud puffs=11,aspect=2.1,draw=lsteal,fill=white,line width=0.9pt,inner sep=0.4mm,
         font=\scriptsize\bfseries,text=lsdark] (net) at (7.85,0) {Internet};
   \draw[arr] (bs) -- (net);
@@ -245,19 +246,19 @@ Der PhytoNode greift diese Signale ab, KI übersetzt sie in verständliche Infor
 \end{column}
 \begin{column}{0.37\textwidth}
 \raggedright
-\begin{infobox}{Was wir vor Ort brauchen}
-\tiny
-\begin{itemize}\setlength{\itemsep}{0pt}
-  \item \textbf{Stromanschluss} für die Empfangsstation
+\begin{infobox}[height=34.5mm,space to upper,segmentation hidden,middle=1mm,before lower=\raggedright]{Was wir vor Ort brauchen}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{Strom} für die Empfangsstation
   \item \textbf{Internet} (Festnetz oder Mobilfunk)
-  \item \textbf{Zugang zu den Bäumen} für die Montage
-  \item \textbf{Referenzdaten}, z.\,B. von Wetterstationen
+  \item \textbf{Zugang zu den Bäumen} (Montage)
+  \item \textbf{Referenzdaten}, z.\,B. von Wetter- oder Messstationen
 \end{itemize}
-\end{infobox}
-\vspace{1mm}
+\tcblower
 {\tiny\color{lsgrey}Elektroden etwa 5\,cm tief, minimal-invasiv.
 Montage in ausreichender Höhe, ein QR-Code am Baum führt zum Dashboard.
 Messdaten als Open Data.\par}
+\end{infobox}
 \end{column}
 \end{columns}
 
@@ -297,8 +298,9 @@ Messdaten als Open Data.\par}
 {\tiny\color{lsgrey}Nettopreise zzgl.\ 19\,\% MwSt.\ (brutto 3.949,61\,€). Mobilfunk und Referenzsensoren optional, auf Anfrage.\par}
 
 \vspace{1mm}
-\begin{tcolorbox}[enhanced,colback=lsdark,colframe=lsdark,arc=2mm,left=2mm,right=2mm,top=1mm,bottom=1mm,halign=center]
-\color{white}\tiny Allgemein: \textbf{973\,€} $+$ (\emph{Bäume} $+$ 1) $\times$ \textbf{382\,€} $+$ \emph{Monate} $\times$ \textbf{100\,€}
+\begin{tcolorbox}[enhanced,colback=lsdark,colframe=lsdark,arc=2mm,left=1.5mm,right=1.5mm,top=1.55mm,bottom=1.55mm,halign=center]
+{\tiny\color{lssand}Allgemeine Formel\par}\vspace{0.6mm}
+\color{white}\footnotesize\mbox{\textbf{973\,€} + (\emph{Bäume} + 1) \texttimes{} \textbf{382\,€} + \emph{Monate} \texttimes{} \textbf{100\,€}}
 \end{tcolorbox}
 
 \vspace{1mm}
@@ -318,11 +320,12 @@ Am günstigsten als \textbf{Forschungskooperation} mit der Universität Konstanz
 \end{infobox}
 
 \vspace{1mm}
-\begin{tcolorbox}[enhanced,colback=lsteal,colframe=lsteal,arc=2mm,left=3mm,right=2mm,top=1.5mm,bottom=1.5mm,before upper=\raggedright]
-\color{white}\footnotesize\textbf{Nächster Schritt:} gemeinsamer Termin zur Auswahl der Bäume und zum Zeitplan.\par\vspace{1.5mm}
-\tiny Till Aust \textbullet{} till.aust@uni-konstanz.de\\
-Eduard Buss \textbullet{} eduard.buss@uni-konstanz.de
-\end{tcolorbox}
+% Kontaktbox (CD: lslight, grüner Balken links)
+\hint{{\footnotesize\bfseries\color{lsdark}Forschungspartner für das Vorhaben\par}\vspace{0.8mm}
+{\scriptsize\color{lsdark}Wir übernehmen Installation, Betrieb und Auswertung.
+So wird Forschung der Universität Konstanz direkt am Stephansplatz sichtbar.\par}\vspace{1.2mm}
+{\tiny\color{lsgrey}Till Aust \textbullet{} till.aust@uni-konstanz.de\\
+Eduard Buss \textbullet{} eduard.buss@uni-konstanz.de\par}}
 \end{column}
 \end{columns}
 \end{frame}
