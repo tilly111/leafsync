@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# LaTeX-Build (Hilfsdateien, Logs, Vorschaubilder, Sicherungen)
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bak*
+
+# Große Foliensätze (> 100 MB, GitHub-Limit) – liegen nur lokal / in iCloud
+Ressourcen/*.pptx

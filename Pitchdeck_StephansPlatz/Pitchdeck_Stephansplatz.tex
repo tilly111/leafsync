@@ -1,0 +1,347 @@
+% =====================================================================
+%  Pitchdeck: Pilotprojekt Stephansplatz – PhytoNode / LeafSync (5 Folien)
+%  Kompilieren mit ./build.sh (latexmk, pdflatex). Bilder liegen in figures/.
+%  Corporate Design und Fakten: siehe ../CLAUDE.md
+% =====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{ngerman.ldf}{\usepackage[ngerman]{babel}}{}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usefonttheme{professionalfonts}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,shapes.geometric,shapes.symbols,arrows.meta}
+\usepackage[most]{tcolorbox}
+\usepackage{array,tabularx,booktabs}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+
+% ---------- Farben (aus dem LeafSync-Logo) ----------------------------
+\definecolor{lsdark}{HTML}{0E3B36}
+\definecolor{lsteal}{HTML}{14A3A0}
+\definecolor{lsgreen}{HTML}{3DAE49}
+\definecolor{lslight}{HTML}{EAF5EE}
+\definecolor{lssand}{HTML}{E8DCC0}
+\definecolor{lsgrey}{HTML}{5A6B68}
+\definecolor{lsstrom}{HTML}{E0A526}
+
+\hyphenation{Dash-board Dash-boards Emp-fangs-sta-tion Phyto-Node Phyto-Nodes Phyto-sen-sing}
+
+% ---------- Beamer-Layout ----------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=lsdark,bg=white}
+\setbeamercolor{structure}{fg=lsteal}
+\setbeamercolor{frametitle}{fg=lsdark}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{itemize items}{\color{lsgreen}\rule[0.25ex]{0.75ex}{0.75ex}}
+\setbeamertemplate{itemize subitem}{\color{lsteal}\rule[0.3ex]{0.6ex}{0.6ex}}
+\setlength{\parskip}{3pt}
+
+% Folientitel: grüner Nummernkreis, Titel, Teal-Linie
+\setbeamertemplate{frametitle}{%
+  \vspace*{3mm}%
+  \begin{tikzpicture}[baseline=(t.base)]
+    \node[circle,fill=lsgreen,text=white,font=\bfseries\normalsize,minimum size=7mm,inner sep=0pt] (n) {\insertframenumber};
+    \node[right=3mm of n.east,anchor=west,font=\Large\bfseries,text=lsdark,inner sep=0pt] (t) {\insertframetitle};
+    \draw[lsteal,line width=1.2pt] ($(n.east)+(0,-4.4mm)$) -- ++(\textwidth-7mm,0);
+  \end{tikzpicture}\par}
+
+% Fußzeile: links Projekt, rechts Seitenzahl; dünne Farbstreifen am unteren Rand
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[lsteal] (current page.south west) rectangle ([yshift=1.2mm]current page.south east);
+    \fill[lsgreen] ([yshift=1.2mm]current page.south west) rectangle ([yshift=1.9mm]current page.south east);
+    \node[anchor=south west,font=\tiny,text=lsgrey] at ([xshift=8mm,yshift=3mm]current page.south west)
+      {LeafSync \textbullet{} Universität Konstanz \textbullet{} Pilotprojekt Stephansplatz};
+    \node[anchor=south east,font=\tiny,text=lsgrey] at ([xshift=-8mm,yshift=3mm]current page.south east)
+      {\insertframenumber\,/\,\inserttotalframenumber};
+  \end{tikzpicture}}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+
+% ---------- Bausteine -------------------------------------------------
+\newcommand{\kpi}[3]{%
+  \begin{tcolorbox}[enhanced,colback=lslight,colframe=lslight,arc=2mm,
+    left=1mm,right=1mm,top=1.2mm,bottom=1.2mm,before upper={\centering\parskip=0pt}]
+    {\fontsize{16}{16}\selectfont\bfseries\color{lsteal}#1\par}\vspace{0.8mm}
+    \parbox[c][6.2mm][c]{\linewidth}{\centering\scriptsize\color{lsdark}#2\par}\par\vspace{0.6mm}
+    {\tiny\color{lsgrey}#3\par}
+  \end{tcolorbox}}
+
+\newtcolorbox{infobox}[2][]{enhanced,colback=white,colframe=lsteal,boxrule=0.8pt,arc=2mm,
+  left=2.5mm,right=2.5mm,top=3mm,bottom=1.5mm,
+  title={#2},fonttitle=\bfseries\scriptsize,coltitle=white,colbacktitle=lsteal,
+  attach boxed title to top left={xshift=3mm,yshift=-2mm},
+  boxed title style={arc=1.5mm,boxrule=0pt},before upper=\raggedright,#1}
+
+\newcommand{\hint}[1]{%
+  \begin{tcolorbox}[enhanced,colback=lslight,colframe=lsgreen,boxrule=0pt,leftrule=3pt,arc=0mm,
+    left=2.5mm,right=2mm,top=1.2mm,bottom=1.2mm,before upper=\raggedright]#1\end{tcolorbox}}
+
+% Kleine Symbol-Kachel für „Was der Baum uns verrät“
+\newcommand{\signal}[3]{%
+  \begin{tcolorbox}[enhanced,colback=lslight,colframe=lslight,arc=2mm,left=2mm,right=2mm,top=0.8mm,bottom=0.8mm,
+    before upper=\raggedright,height=11.5mm,valign=center]
+    \begin{tikzpicture}[baseline=-0.6ex]\node[circle,fill=#1,minimum size=4.5mm,inner sep=0pt]{};\end{tikzpicture}\hspace{2mm}%
+    \begin{minipage}[c]{0.82\linewidth}{\footnotesize\bfseries\color{lsdark}#2}\\[-0.5mm]{\tiny\color{lsgrey}#3}\end{minipage}
+  \end{tcolorbox}}
+
+% X-Spalten vertikal zentriert (lokal in einer Gruppe verwenden)
+\newcommand{\mcolX}{\renewcommand{\tabularxcolumn}[1]{m{##1}}}
+
+\newcommand{\lslogo}[2][7mm]{\ensuremath{\vcenter{\hbox{\includegraphics[height=#1]{figures/#2}}}}}
+
+\begin{document}
+
+% =====================================================================
+%  FOLIE 1  TITEL
+% =====================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[lsdark] (current page.south west) rectangle (current page.north east);
+  \fill[lsteal] ([yshift=17mm]current page.south west) rectangle ([yshift=18.5mm]current page.south east);
+  \fill[lsgreen] ([yshift=16mm]current page.south west) rectangle ([yshift=17mm]current page.south east);
+  \fill[white] (current page.south west) rectangle ([yshift=16mm]current page.south east);
+  % Logo mit Schein
+  \shade[inner color=lsteal!70!lsdark,outer color=lsdark] ([xshift=33mm,yshift=-36mm]current page.north west) circle (27mm);
+  \node[inner sep=0pt] at ([xshift=33mm,yshift=-36mm]current page.north west)
+     {\includegraphics[height=44mm]{figures/leafsync_logo.png}};
+  % Titelblock
+  \node[anchor=north west,text width=88mm,align=left,inner sep=0pt]
+     at ([xshift=68mm,yshift=-15mm]current page.north west) {%
+     {\color{lssand}\scriptsize\bfseries PILOTPROJEKT STEPHANSPLATZ KONSTANZ}\\[3mm]
+     {\color{white}\fontsize{26}{29}\selectfont\bfseries Den Baum\\[1mm] sprechen lassen}\\[3.5mm]
+     {\color{white}\normalsize Stadtbäume als lebende Sensoren\\ für Hitze, Trockenheit und Luftqualität}\\[5mm]
+     {\color{lssand}\scriptsize Eduard Buss \& Till Aust \,\textbullet\, Universität Konstanz \,\textbullet\, Dezember 2026}};
+  % Logoleiste
+  \node[anchor=west,font=\tiny\bfseries,text=lsdark,align=left] at ([xshift=8mm,yshift=8mm]current page.south west)
+     {Gefördert und\\begleitet von};
+  \node[anchor=east,inner sep=0pt] at ([xshift=-8mm,yshift=8mm]current page.south east) {%
+     \lslogo[7mm]{UniKonstanz_Logo_trim.png}\hspace{7mm}%
+     \lslogo[6mm]{eu2020_logo.png}\hspace{2.5mm}\lslogo[8mm]{watchplant_logo.png}\hspace{7mm}%
+     \lslogo[8mm]{innovation_radar_icon.png}\hspace{7mm}%
+     \lslogo[7.5mm]{BMBF_Logo_trim.png}\hspace{7mm}%
+     \lslogo[9.5mm]{kilometer1_logo.png}};
+\end{tikzpicture}
+\end{frame}
+}
+
+% =====================================================================
+%  FOLIE 2  PHYTOSENSING
+% =====================================================================
+\begin{frame}{Phytosensing: Die Pflanze ist der Sensor}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\raggedright\small
+Pflanzen spüren ihre Umgebung ständig.
+Hitze, Trockenheit, Licht und Schadstoffe lösen in der Pflanze messbare \textbf{elektrische Signale} aus.
+
+Der PhytoNode greift diese Signale ab, KI übersetzt sie in verständliche Informationen.
+
+\vspace{1mm}
+\hint{\small\bfseries\color{lsdark}Kurz gesagt: Wir lassen\\den Baum sprechen.}
+
+\vspace{1mm}
+{\small\bfseries\color{lsdark}Warum das für Stadtgrün spannend ist}
+\begin{itemize}\footnotesize
+  \item Stress wird sichtbar, \textbf{bevor Schäden} an Blättern oder Krone auftreten
+  \item Klassische Messstationen sind aufwendig und teuer, vorhandene Stadtbäume ermöglichen ein \textbf{dichtes, kostengünstiges Messnetz}
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+{\small\bfseries\color{lsdark}Was der Baum uns verrät}\par\vspace{1mm}
+\signal{lsstrom}{Hitzestress}{an heißen Tagen und auf versiegelten Flächen}\vspace{-1.4mm}
+\signal{lsteal}{Trockenstress}{bei Wassermangel und langen Trockenphasen}\vspace{-1.4mm}
+\signal{lsgrey}{Luftbelastung}{z.\,B. Ozon an sonnigen Sommertagen (bisher im Labor)}\vspace{-1.4mm}
+\signal{lsgreen}{Wetter}{Sonnenschein, Regen und Wind im Tagesverlauf}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+%  FOLIE 3  PHYTONODE & ERFAHRUNG
+% =====================================================================
+\begin{frame}{Unser PhytoNode: Ein Wearable für Pflanzen}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.27\textwidth}
+\centering
+\includegraphics[width=0.62\linewidth]{figures/phytonode_device.png}\\[0.5mm]
+{\tiny\color{lsgrey}PhytoNode, entwickelt an der Universität Konstanz im EU-Projekt WatchPlant.\par}
+\end{column}
+\begin{column}{0.70\textwidth}
+\raggedright
+\begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
+  \item \textbf{Minimal-invasiv:} zwei feine Elektroden messen kontinuierlich das elektrische Potenzial der Pflanze
+  \item \textbf{Energieautark:} Langzeitbetrieb ohne Batteriewechsel, optional ergänzt durch ein kleines Solarmodul
+  \item \textbf{Wetterfest:} Aluminiumgehäuse (IP66) für den Dauereinsatz im Freien
+  \item \textbf{Vernetzt:} mehrere PhytoNodes senden an eine Empfangsstation, drahtlos oder per Kabel
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.5mm}
+{\footnotesize\bfseries\color{lsdark}So genau erkennt unsere KI \dots}\par\vspace{0.5mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.235\textwidth}\kpi{98\,\%}{Reize wie Wärme\\oder Wind}{Labor~\cite{Buss2022,Buss2023,Buss2025a}}\end{column}
+\begin{column}{0.235\textwidth}\kpi{90\,\%}{Wetter über 5~Monate}{Freiland~\cite{Buss2025}}\end{column}
+\begin{column}{0.235\textwidth}\kpi{92\,\%}{Trockenstress, auch\\an neuen Pflanzen}{Gewächshaus~\cite{Buss2026}}\end{column}
+\begin{column}{0.235\textwidth}\kpi{95\,\%}{erhöhte Ozonbelastung}{Labor~\cite{Aust2025,Aust2025a}}\end{column}
+\end{columns}
+
+\vspace{1.5mm}
+\begin{tcolorbox}[enhanced,colback=white,colframe=lsteal,boxrule=0.6pt,arc=2mm,left=2.5mm,right=2.5mm,top=1mm,bottom=1mm]
+\tiny\color{lsdark}\mcolX
+\begin{tabularx}{\linewidth}{@{}m{6mm}>{\raggedright\arraybackslash}X m{10mm}>{\raggedright\arraybackslash}X m{6mm}>{\raggedright\arraybackslash}X@{}}
+\lslogo[5.5mm]{watchplant_logo.png} & \textbf{EU-Projekt WatchPlant}\newline Horizon 2020, 7 Partner:\newline Umweltmonitoring in Städten &
+\lslogo[5mm]{BMBF_Logo_trim.png} & \textbf{BMBF-Projekt AI4PlantPhysio}\newline Biodiversität und\newline Luftschadstoffe in Bogotá &
+\lslogo[6.5mm]{kilometer1_logo.png} & \textbf{Kilometer1 \& LeafSync}\newline vom Forschungsprototyp\newline in die Anwendung \\
+\end{tabularx}
+\end{tcolorbox}
+\end{frame}
+
+% =====================================================================
+%  FOLIE 4  UMSETZUNG AM STEPHANSPLATZ
+% =====================================================================
+\begin{frame}{So funktioniert der Pilot am Stephansplatz}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.60\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85,transform shape,
+  box/.style={rounded corners=2mm,fill=lsdark,text=white,font=\scriptsize\bfseries,align=center,
+              minimum height=10mm,text width=16mm,inner sep=1.2mm},
+  radio/.style={lsgreen,line width=1.1pt,dash pattern=on 2.5pt off 1.5pt},
+  cable/.style={lsdark,line width=1.1pt},
+  power/.style={lsstrom,line width=1.1pt},
+  arr/.style={-{Stealth[length=2.2mm]},lsgreen,line width=1.4pt},
+  leg/.style={right,font=\tiny,text=lsgrey},
+  bolt/.pic={\fill[lsstrom] (0.06,0.17)--(-0.07,-0.01)--(0.0,-0.01)--(-0.06,-0.17)--(0.08,0.03)--(0.01,0.03)--cycle;}]
+  \foreach \x/\n in {0/a,1.5/b,3.0/c} {
+    \node[inner sep=0pt] (t\n) at (\x,0) {\includegraphics[width=16mm]{figures/baum.png}};
+    \node[inner sep=0pt] (p\n) at (\x+0.02,-0.4) {\includegraphics[width=5.5mm]{figures/phytonode_device.png}};
+  }
+  \node[font=\scriptsize,text=lsgrey] at (1.5,0.78) {Bäume mit PhytoNode};
+  \node[box,text width=20mm] (bs) at (5.3,0) {Empfangsstation};
+  \pic at (5.3,1.0) {bolt};
+  \node[font=\scriptsize\bfseries,text=lsdark,anchor=west] at (5.42,1.0) {Strom};
+  \draw[power] (5.3,0.79) -- (bs.north);
+  \draw[radio] (pa.south) to[out=-50,in=212,looseness=1.0] ([yshift=-3.5mm]bs.west);
+  \draw[radio] (pb.south) to[out=-50,in=205,looseness=1.05] ([yshift=-1.5mm]bs.west);
+  \draw[cable] (pc.east) to[out=0,in=170] ([yshift=1.5mm]bs.west);
+  \node[cloud,cloud puffs=11,aspect=2.1,draw=lsteal,fill=white,line width=0.9pt,inner sep=0.4mm,
+        font=\scriptsize\bfseries,text=lsdark] (net) at (7.85,0) {Internet};
+  \draw[arr] (bs) -- (net);
+  \node[box,text width=26mm,align=left,font=\scriptsize] (srv) at (7.95,-2.1)
+    {\textbf{Server Uni Konstanz}\\[1pt]Verarbeitung \& KI\\Speicherung\\Schnittstelle (API)\\Dashboard};
+  \draw[arr] (net) -- (srv);
+  \node[box,fill=lsteal,text width=19mm] (st) at (4.55,-2.1) {Projektpartner\\[1pt]{\mdseries Live-Daten \&\\Dashboard}};
+  \draw[arr] (srv) -- (st);
+  \draw[radio] (-0.75,-1.85) -- ++(0.6,0) node[leg] {drahtlos (Funk)};
+  \draw[cable] (-0.75,-2.25) -- ++(0.6,0) node[leg] {per Kabel};
+  \draw[power] (-0.75,-2.65) -- ++(0.6,0) node[leg] {Strom};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.37\textwidth}
+\raggedright
+\begin{infobox}{Was wir vor Ort brauchen}
+\tiny
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item \textbf{Stromanschluss} für die Empfangsstation
+  \item \textbf{Internet} (Festnetz oder Mobilfunk)
+  \item \textbf{Zugang zu den Bäumen} für die Montage
+  \item \textbf{Referenzdaten}, z.\,B. von Wetterstationen
+\end{itemize}
+\end{infobox}
+\vspace{1mm}
+{\tiny\color{lsgrey}Elektroden etwa 5\,cm tief, minimal-invasiv.
+Montage in ausreichender Höhe, ein QR-Code am Baum führt zum Dashboard.
+Messdaten als Open Data.\par}
+\end{column}
+\end{columns}
+
+\vspace{4mm}
+\centering
+\begin{tikzpicture}[
+  phase/.style={rounded corners=2mm,fill=lslight,draw=none,text width=28mm,minimum height=12mm,
+               align=left,inner xsep=2mm,inner ysep=1.5mm,font=\scriptsize,execute at begin node={\hyphenpenalty=10000 \exhyphenpenalty=10000 }},
+  num/.style={circle,fill=lsteal,text=white,font=\bfseries\scriptsize,minimum size=5mm,inner sep=0pt},
+  arr/.style={-{Stealth[length=2mm]},lsgreen,line width=1.3pt}]
+  \node[phase] (s1) {\textbf{\color{lsdark}Abstimmung}\\Bäume und\\Zeitplan festlegen};
+  \node[phase,right=4.5mm of s1] (s2) {\textbf{\color{lsdark}Installation}\\bis 3 Monate\\nach Mittelfreigabe};
+  \node[phase,right=4.5mm of s2] (s3) {\textbf{\color{lsdark}Messbetrieb}\\idealerweise\\eine Vegetationsperiode};
+  \node[phase,right=4.5mm of s3] (s4) {\textbf{\color{lsdark}Datenbereitstellung}\\Live-Daten über\\Dashboard und API};
+  \foreach \i in {1,...,4} \node[num] at (s\i.north west) {\i};
+  \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4);
+\end{tikzpicture}
+\end{frame}
+
+% =====================================================================
+%  FOLIE 5  KOSTEN & NUTZEN
+% =====================================================================
+\begin{frame}{Kosten und Nutzen des Pilots}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.50\textwidth}
+{\footnotesize\bfseries\color{lsdark}Vorschlag: 2 Bäume, 12 Monate Messbetrieb}\par\vspace{1mm}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+  \toprule
+  1 Empfangsstation & 973\,€ \\
+  3 PhytoNodes (2 + 1 Reserve) à 382\,€ & 1.146\,€ \\
+  Wartung \& Instandhaltung, 12 × 100\,€ & 1.200\,€ \\
+  \midrule
+  \textbf{Gesamt netto} & \textbf{3.319\,€} \\
+  \bottomrule
+\end{tabularx}\\[0.5mm]
+{\tiny\color{lsgrey}Nettopreise zzgl.\ 19\,\% MwSt.\ (brutto 3.949,61\,€). Mobilfunk und Referenzsensoren optional, auf Anfrage.\par}
+
+\vspace{1mm}
+\begin{tcolorbox}[enhanced,colback=lsdark,colframe=lsdark,arc=2mm,left=2mm,right=2mm,top=1mm,bottom=1mm,halign=center]
+\color{white}\tiny Allgemein: \textbf{973\,€} $+$ (\emph{Bäume} $+$ 1) $\times$ \textbf{382\,€} $+$ \emph{Monate} $\times$ \textbf{100\,€}
+\end{tcolorbox}
+
+\vspace{1mm}
+\hint{\scriptsize Im Pilot sind realistisch \textbf{bis zu drei Bäume} möglich.
+Am günstigsten als \textbf{Forschungskooperation} mit der Universität Konstanz, weil wir deren Infrastruktur nutzen können.}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{infobox}[colframe=lsgreen,colbacktitle=lsgreen]{Was der Pilot bringt}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \textbf{Frühwarnung} bei Hitze- und Trockenstress
+  \item \textbf{Bedarfsgerechte Bewässerung}\\auf Basis von Messdaten
+  \item \textbf{Einblick ins Mikroklima} des Stephansplatzes
+  \item \textbf{Offene Live-Daten} über Dashboard und API
+  \item \textbf{Leuchtturmprojekt}\\für klimaangepasste Stadtplanung
+\end{itemize}
+\end{infobox}
+
+\vspace{1mm}
+\begin{tcolorbox}[enhanced,colback=lsteal,colframe=lsteal,arc=2mm,left=3mm,right=2mm,top=1.5mm,bottom=1.5mm,before upper=\raggedright]
+\color{white}\footnotesize\textbf{Nächster Schritt:} gemeinsamer Termin zur Auswahl der Bäume und zum Zeitplan.\par\vspace{1.5mm}
+\tiny Till Aust \textbullet{} till.aust@uni-konstanz.de\\
+Eduard Buss \textbullet{} eduard.buss@uni-konstanz.de
+\end{tcolorbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+%  FOLIE 6  LITERATUR
+% =====================================================================
+\begin{frame}[t]{Literatur}
+\vspace{1mm}
+\renewcommand{\bibsection}{}
+\setlength{\bibsep}{2.5pt}
+\setbeamertemplate{bibliography item}{\color{lsteal}\insertbiblabel}
+\setbeamercolor{bibliography entry author}{fg=lsdark}
+\setbeamercolor{bibliography entry title}{fg=lsdark}
+\setbeamercolor{bibliography entry location}{fg=lsgrey}
+\setbeamercolor{bibliography entry note}{fg=lsgrey}
+\fontsize{7.8}{9.5}\selectfont\raggedright
+\bibliographystyle{ieeetr}
+\bibliography{references}
+\end{frame}
+
+\end{document}
